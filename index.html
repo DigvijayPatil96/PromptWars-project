@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none';">
+  <title>PII Shield — Detect. Protect. Sanitize.</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to main workspace</a>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" role="banner">
+    <div class="container navbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">PII Shield</span>
+          <span class="brand-subtitle">Detect. Protect. Sanitize.</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#workspace" class="nav-link">Input &amp; Controls</a>
+        <a href="#comparison" class="nav-link">Side-by-Side Diff</a>
+        <a href="#statistics" class="nav-link">Stats &amp; Audit</a>
+        <a href="#architecture" class="nav-link">Dev &amp; Privacy Info</a>
+      </nav>
+
+      <div class="privacy-pill" role="status" aria-live="polite">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>100% Local Processing</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero & Privacy Status Banner -->
+    <section class="status-banner card" aria-labelledby="privacy-banner-heading">
+      <div class="status-banner-main">
+        <div class="status-badge">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Zero-Trust Client-Side Engine</span>
+        </div>
+        <h1 id="privacy-banner-heading">100% Local Processing – Your data never leaves your browser.</h1>
+        <p class="status-description">
+          Inspect, classify, highlight, and sanitize sensitive text or <code>.txt</code> / <code>.csv</code> files entirely inside browser memory.
+          No servers, no external APIs, no analytics, and no persistent storage of raw sensitive text.
+        </p>
+      </div>
+      <div class="status-meta-grid">
+        <div class="status-meta-item">
+          <span class="meta-label">Network Policy</span>
+          <span class="meta-value meta-ok">Offline / Zero Uploads</span>
+        </div>
+        <div class="status-meta-item">
+          <span class="meta-label">Storage Policy</span>
+          <span class="meta-value meta-ok">Volatile Memory Only</span>
+        </div>
+        <div class="status-meta-item">
+          <span class="meta-label">Detection Scope</span>
+          <span class="meta-value">Pattern + Luhn Checksum</span>
+        </div>
+      </div>
+      <p class="disclaimer-note">
+        <strong>Note:</strong> Heuristic and regex-based detection assists with sanitization but does not guarantee identification of every possible PII format, nor does format matching confirm genuine government or issuer validity.
+      </p>
+    </section>
+
+    <!-- Workspace: Input + Detection & Redaction Controls -->
+    <section id="workspace" class="workspace-grid" aria-label="Input and configuration workspace">
+      <!-- Input Card -->
+      <div class="card panel input-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">1. Input Source</h2>
+            <p class="panel-subtitle">Paste raw text or load a local <code>.txt</code> / <code>.csv</code> file.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="loadSampleBtn" class="btn btn-secondary btn-sm">
+              Load Sample Data
+            </button>
+            <button type="button" id="clearBtn" class="btn btn-danger-outline btn-sm">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Textarea Input -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="rawInput" class="field-label">Raw Sensitive Text</label>
+            <span id="charCountDisplay" class="char-counter" aria-live="polite">0 characters · 0 lines</span>
+          </div>
+          <textarea
+            id="rawInput"
+            class="text-input"
+            rows="10"
+            spellcheck="false"
+            placeholder="Paste logs, customer records, CSV content, or click &quot;Load Sample Data&quot; to test detection and redaction locally..."
+            aria-describedby="charCountDisplay"
+          ></textarea>
+        </div>
+
+        <!-- Local File Upload -->
+        <div class="upload-section">
+          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload .txt or .csv file locally. Press Enter or click to browse.">
+            <input
+              type="file"
+              id="fileInput"
+              accept=".txt,.csv,text/plain,text/csv"
+              class="visually-hidden"
+              aria-label="Choose .txt or .csv file"
+            >
+            <div class="drop-zone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <div class="drop-zone-copy">
+              <strong>Drop a <code>.txt</code> or <code>.csv</code> file here</strong> or <span class="browse-link">browse local files</span>
+              <span class="drop-zone-hint">Read locally via Browser File API · Never uploaded</span>
+            </div>
+          </div>
+
+          <div id="fileInfoBar" class="file-info-bar hidden" aria-live="polite">
+            <div class="file-info-details">
+              <span class="file-badge" id="fileTypeBadge">TXT</span>
+              <span class="file-name" id="fileNameDisplay"></span>
+              <span class="file-size" id="fileSizeDisplay"></span>
+            </div>
+            <span class="file-local-tag">Loaded in memory</span>
+          </div>
+
+          <div id="inputErrorBanner" class="alert alert-error hidden" role="alert"></div>
+        </div>
+      </div>
+
+      <!-- Detection & Redaction Controls Card -->
+      <div class="card panel controls-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">2. Detection &amp; Redaction Controls</h2>
+            <p class="panel-subtitle">Choose active PII categories and sanitization strategy.</p>
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="control-block">
+          <div class="control-block-header">
+            <span class="field-label">PII Categories to Detect</span>
+            <button type="button" id="toggleAllCategoriesBtn" class="btn-link">Toggle All</button>
+          </div>
+          <div class="category-grid" role="group" aria-label="PII categories">
+            <label class="category-toggle" data-category="EMAIL">
+              <input type="checkbox" name="piiCategory" value="EMAIL" checked>
+              <span class="cat-swatch cat-email"></span>
+              <span class="cat-name">Email Addresses</span>
+            </label>
+            <label class="category-toggle" data-category="PHONE">
+              <input type="checkbox" name="piiCategory" value="PHONE" checked>
+              <span class="cat-swatch cat-phone"></span>
+              <span class="cat-name">Indian Phone (+91 / 10-digit)</span>
+            </label>
+            <label class="category-toggle" data-category="IP">
+              <input type="checkbox" name="piiCategory" value="IP" checked>
+              <span class="cat-swatch cat-ip"></span>
+              <span class="cat-name">IPv4 Addresses (0–255)</span>
+            </label>
+            <label class="category-toggle" data-category="PAN">
+              <input type="checkbox" name="piiCategory" value="PAN" checked>
+              <span class="cat-swatch cat-pan"></span>
+              <span class="cat-name">Indian PAN (ABCDE1234F)</span>
+            </label>
+            <label class="category-toggle" data-category="AADHAAR">
+              <input type="checkbox" name="piiCategory" value="AADHAAR" checked>
+              <span class="cat-swatch cat-aadhaar"></span>
+              <span class="cat-name">Aadhaar Format (12-digit)</span>
+            </label>
+            <label class="category-toggle" data-category="CARD">
+              <input type="checkbox" name="piiCategory" value="CARD" checked>
+              <span class="cat-swatch cat-card"></span>
+              <span class="cat-name">Credit Cards (Luhn Validated)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Redaction Mode Selector -->
+        <div class="control-block">
+          <span class="field-label">3. Redaction Mode</span>
+          <div class="mode-selector" role="radiogroup" aria-label="Redaction mode">
+            <label class="mode-card">
+              <input type="radio" name="redactionMode" value="full" checked>
+              <div class="mode-card-body">
+                <div class="mode-card-top">
+                  <span class="mode-title">Mode 1: Full Mask</span>
+                  <code class="mode-preview">[REDACTED]</code>
+                </div>
+                <p class="mode-desc">Replaces every detected sensitive entity with a uniform redaction token.</p>
+              </div>
+            </label>
+
+            <label class="mode-card">
+              <input type="radio" name="redactionMode" value="partial">
+              <div class="mode-card-body">
+                <div class="mode-card-top">
+                  <span class="mode-title">Mode 2: Partial Mask</span>
+                  <code class="mode-preview">di******@example.com</code>
+                </div>
+                <p class="mode-desc">Preserves minimal verification context (e.g., last 4 digits, email domain, first IP octet).</p>
+              </div>
+            </label>
+
+            <label class="mode-card">
+              <input type="radio" name="redactionMode" value="pseudonym">
+              <div class="mode-card-body">
+                <div class="mode-card-top">
+                  <span class="mode-title">Mode 3: Consistent Pseudonymization</span>
+                  <code class="mode-preview">EMAIL_01 · PHONE_01</code>
+                </div>
+                <p class="mode-desc">Maps recurring entities to deterministic placeholders within the current document.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Action Row & Export -->
+        <div class="control-footer">
+          <label class="live-toggle">
+            <input type="checkbox" id="liveScanToggle" checked>
+            <span>Live auto-sanitize as you type</span>
+          </label>
+          <div class="control-buttons">
+            <button type="button" id="scanBtn" class="btn btn-secondary">
+              Analyze &amp; Sanitize
+            </button>
+            <button type="button" id="downloadBtn" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Download Sanitized File
+            </button>
+          </div>
+          <div class="export-meta-row">
+            <span id="exportFilenamePreview" class="export-preview">Output file: <code>pii_shield_sanitized.txt</code></span>
+            <button type="button" id="copySanitizedBtn" class="btn-link">Copy sanitized text</button>
+          </div>
+          <div id="exportStatusBanner" class="alert hidden" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Side-by-Side Diff View -->
+    <section id="comparison" class="card diff-section" aria-labelledby="diff-heading">
+      <div class="panel-header diff-header">
+        <div>
+          <h2 id="diff-heading" class="panel-title">4. Live Side-by-Side Diff View</h2>
+          <p class="panel-subtitle">Compare highlighted PII detections against sanitized output in real time.</p>
+        </div>
+        <div class="legend" aria-label="PII highlight color legend">
+          <span class="legend-item"><span class="cat-swatch cat-email"></span>Email</span>
+          <span class="legend-item"><span class="cat-swatch cat-phone"></span>Phone</span>
+          <span class="legend-item"><span class="cat-swatch cat-ip"></span>IPv4</span>
+          <span class="legend-item"><span class="cat-swatch cat-pan"></span>PAN</span>
+          <span class="legend-item"><span class="cat-swatch cat-aadhaar"></span>Aadhaar</span>
+          <span class="legend-item"><span class="cat-swatch cat-card"></span>Credit Card</span>
+        </div>
+      </div>
+
+      <div class="diff-grid">
+        <div class="diff-pane">
+          <div class="diff-pane-header">
+            <h3>Original Text</h3>
+            <span id="originalPaneBadge" class="pane-badge">0 entities highlighted</span>
+          </div>
+          <div id="originalDiffView" class="diff-content" tabindex="0" aria-label="Original text with highlighted PII">
+            <div class="empty-state">Enter text or load sample data to inspect detected PII entities.</div>
+          </div>
+        </div>
+
+        <div class="diff-pane">
+          <div class="diff-pane-header">
+            <h3>Sanitized Text</h3>
+            <span id="sanitizedPaneBadge" class="pane-badge pane-badge-safe">Mode: Full Mask</span>
+          </div>
+          <div id="sanitizedDiffView" class="diff-content" tabindex="0" aria-label="Sanitized text with replaced entities">
+            <div class="empty-state">Sanitized output will appear here automatically.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detection Statistics & Audit Summary -->
+    <section id="statistics" class="stats-section" aria-labelledby="stats-heading">
+      <div class="section-title-row">
+        <div>
+          <h2 id="stats-heading" class="panel-title">5. Detection Statistics &amp; Audit Summary</h2>
+          <p class="panel-subtitle">Occurrence counts vs. unique identifiers — raw sensitive values are never logged.</p>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Total PII Detections</span>
+          <strong id="kpiTotalDetections" class="kpi-value">0</strong>
+          <span class="kpi-hint">All matched occurrences</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Unique Identifiers</span>
+          <strong id="kpiUniqueEntities" class="kpi-value">0</strong>
+          <span class="kpi-hint">Distinct canonical entities</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Total Redacted</span>
+          <strong id="kpiTotalRedacted" class="kpi-value kpi-accent">0</strong>
+          <span class="kpi-hint">Occurrences sanitized</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Active Mode</span>
+          <strong id="kpiActiveMode" class="kpi-value kpi-mode">Full Mask</strong>
+          <span class="kpi-hint" id="kpiSourceType">Source: Text Input</span>
+        </div>
+      </div>
+
+      <!-- Category Breakdown + Audit Log -->
+      <div class="stats-detail-grid">
+        <div class="card panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title-sm">Category Breakdown</h3>
+              <p class="panel-subtitle">Occurrences and unique counts per PII category</p>
+            </div>
+          </div>
+
+          <div class="category-stats-grid" id="categoryStatsCards">
+            <div class="stat-mini-card" data-cat="EMAIL">
+              <div class="stat-mini-top">
+                <span class="cat-swatch cat-email"></span>
+                <span>Email</span>
+              </div>
+              <strong id="countEmail" class="stat-mini-num">0</strong>
+              <span id="uniqueEmail" class="stat-mini-unique">0 unique</span>
+            </div>
+            <div class="stat-mini-card" data-cat="PHONE">
+              <div class="stat-mini-top">
+                <span class="cat-swatch cat-phone"></span>
+                <span>Phone</span>
+              </div>
+              <strong id="countPhone" class="stat-mini-num">0</strong>
+              <span id="uniquePhone" class="stat-mini-unique">0 unique</span>
+            </div>
+            <div class="stat-mini-card" data-cat="IP">
+              <div class="stat-mini-top">
+                <span class="cat-swatch cat-ip"></span>
+                <span>IPv4</span>
+              </div>
+              <strong id="countIp" class="stat-mini-num">0</strong>
+              <span id="uniqueIp" class="stat-mini-unique">0 unique</span>
+            </div>
+            <div class="stat-mini-card" data-cat="PAN">
+              <div class="stat-mini-top">
+                <span class="cat-swatch cat-pan"></span>
+                <span>PAN</span>
+              </div>
+              <strong id="countPan" class="stat-mini-num">0</strong>
+              <span id="uniquePan" class="stat-mini-unique">0 unique</span>
+            </div>
+            <div class="stat-mini-card" data-cat="AADHAAR">
+              <div class="stat-mini-top">
+                <span class="cat-swatch cat-aadhaar"></span>
+                <span>Aadhaar</span>
+              </div>
+              <strong id="countAadhaar" class="stat-mini-num">0</strong>
+              <span id="uniqueAadhaar" class="stat-mini-unique">0 unique</span>
+            </div>
+            <div class="stat-mini-card" data-cat="CARD">
+              <div class="stat-mini-top">
+                <span class="cat-swatch cat-card"></span>
+                <span>Credit Card</span>
+              </div>
+              <strong id="countCard" class="stat-mini-num">0</strong>
+              <span id="uniqueCard" class="stat-mini-unique">0 unique</span>
+            </div>
+          </div>
+
+          <div id="distributionBars" class="distribution-bars" aria-label="Category distribution chart"></div>
+        </div>
+
+        <div class="card panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title-sm">Privacy-Safe Audit Summary</h3>
+              <p class="panel-subtitle">Category-level processing record (sensitive values omitted)</p>
+            </div>
+          </div>
+          <div id="auditSummaryBox" class="audit-summary-box" aria-live="polite">
+            <p class="empty-audit">No scan has processed PII yet. Paste text or load sample data to generate a local audit summary.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prompt Log & Development Info -->
+    <section id="architecture" class="card panel dev-info-section" aria-labelledby="dev-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="dev-heading" class="panel-title">6. Detection Architecture &amp; Prompt Log Info</h2>
+          <p class="panel-subtitle">Client-side verification methods, privacy safeguards, and development history.</p>
+        </div>
+      </div>
+      <div class="dev-info-grid">
+        <div class="info-tile">
+          <h3>Modular Detection &amp; Overlap Resolution</h3>
+          <p>
+            Independent detectors classify Emails, Indian Phones (<code>+91</code>, <code>91-</code>, and 10-digit), IPv4 addresses (each octet verified <code>0–255</code>), Indian PAN (<code>ABCDE1234F</code>), 12-digit Aadhaar format, and Credit Cards. Overlapping spans are resolved deterministically by length and validation specificity.
+          </p>
+        </div>
+        <div class="info-tile">
+          <h3>Mandatory Luhn Checksum Validation</h3>
+          <p>
+            Candidate 13–19 digit card numbers are stripped of spaces/hyphens and checked with the Luhn (mod-10) algorithm, doubling every second digit from right to left. Invalid or all-identical sequences are rejected to prevent false positives on order IDs or timestamps.
+          </p>
+        </div>
+        <div class="info-tile">
+          <h3>CSV-Aware Export &amp; Memory Safety</h3>
+          <p>
+            Uploaded <code>.csv</code> files are parsed respecting quotes and delimiters so sanitization never breaks column structure. All processing stays in transient JavaScript memory, cleared immediately on <strong>Clear</strong>, with development prompts documented in <code>PROMPT_LOG.md</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>PII Shield</strong> · Pure HTML5, CSS3 &amp; Vanilla JS · Zero Dependencies</span>
+      <span>100% Local Processing – Your data never leaves your browser.</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
