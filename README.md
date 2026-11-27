@@ -39,6 +39,9 @@ PromptWars-project/
 ├── index.html      # Semantic HTML5 cybersecurity dashboard & CSP policy
 ├── style.css       # Dark navy/blue responsive CSS3 styling (zero external fonts/CDNs)
 ├── script.js       # Modular PII detection, Luhn validation, CSV parser, redaction & UI controller
+├── Dockerfile      # Nginx container definition for Google Cloud Run (port 8080)
+├── nginx.conf      # Nginx static server configuration on port 8080
+├── .dockerignore   # Excludes git metadata and docs from container build context
 ├── README.md       # Project documentation & usage instructions
 └── PROMPT_LOG.md   # Record of development prompts and iterations
 ```
@@ -63,3 +66,41 @@ Because PII Shield uses only **HTML5, CSS3, and Vanilla JavaScript** with zero b
   - Zero `fetch` / `XMLHttpRequest` calls and zero `localStorage` / `sessionStorage` usage.
   - All state resides in volatile JavaScript memory and is wiped on **Clear**.
   - Regex/heuristic detection improves sanitization coverage but cannot guarantee 100% detection of every possible PII format.
+
+---
+
+## Deploying to Google Cloud Run (Nginx Static Container)
+
+PII Shield includes `Dockerfile`, `nginx.conf`, and `.dockerignore` to serve the static frontend (`index.html`, `style.css`, `script.js`) on port `8080` while keeping **100% of PII detection and redaction inside the user's browser**.
+
+### Local Docker Test
+
+```bash
+docker build -t pii-shield .
+docker run --rm -p 8080:8080 pii-shield
+```
+
+Open `http://localhost:8080` in your browser and confirm `index.html`, `style.css`, and `script.js` load with HTTP `200` and `/healthz` returns `ok`.
+
+### Deploy Directly from Source to Cloud Run
+
+1. Authenticate and select your Google Cloud project:
+   ```bash
+   gcloud auth login
+   gcloud config set project YOUR_PROJECT_ID
+   ```
+2. Enable Cloud Run and Cloud Build APIs (one-time setup):
+   ```bash
+   gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+   ```
+3. Build and deploy from the repository root:
+   ```bash
+   gcloud run deploy pii-shield \
+     --source . \
+     --region asia-south1 \
+     --platform managed \
+     --allow-unauthenticated \
+     --port 8080
+   ```
+
+Cloud Run builds the `Dockerfile` via Cloud Build, serves the static assets through Nginx on port `8080`, and exposes the HTTPS URL while enforcing `connect-src 'none'` in the browser so user data is never transmitted back to any server.

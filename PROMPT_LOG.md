@@ -57,4 +57,11 @@ This document records the development prompts, architectural decisions, refineme
 ## 6. Testing Prompts
 
 - **Prompt**: *Verify every requirement: Luhn validation and invalid card rejection, IPv4 `0–255` validation and invalid IP rejection, Indian phone formats, PAN, Aadhaar format, Full/Partial/Pseudonymization modes, repeated-entity consistency, CSV preservation, file upload error handling, Blob download filename generation (`_sanitized`), empty/malformed/ordinary-text invariance, and mobile responsiveness in a live browser.*
-- **Outcome**: Executed automated Node unit tests for the engine and live headless browser verification across desktop and mobile viewports.
+- **Outcome**: Executed automated Node unit tests for the engine and DOM/privacy/CSS integrity checks.
+
+---
+
+## 7. Google Cloud Run & Nginx Containerization Prompt
+
+- **Prompt**: *Prepare the existing PII Shield HTML, CSS, and JavaScript application for deployment on Google Cloud Run using Nginx on port `8080` to serve static files (`index.html`, `style.css`, `script.js`) with zero backend, database, external API, or data transmission, leaving existing application functionality unchanged.*
+- **Outcome**: Added `Dockerfile` (`nginx:1.27-alpine`, `EXPOSE 8080`), `nginx.conf` (`listen 8080`, `root /usr/share/nginx/html`, `index index.html`, gzip compression, security headers, explicit `=404` asset fallback, and `/healthz` probe endpoint), `.dockerignore`, and Cloud Run deployment documentation in `README.md`.
